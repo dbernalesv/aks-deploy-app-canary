@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-NAMESPACE="${NAMESPACE:-canary-demo}"
+NAMESPACE="${NAMESPACE:-canary-demo-diego}"
 
 check_service() {
   local service="$1"
@@ -33,15 +33,15 @@ check_service() {
 }
 
 echo "Checking stable and canary rollouts..."
-kubectl rollout status deployment/rollouts-demo-stable -n "$NAMESPACE" --timeout=120s
-kubectl wait --for=condition=Available deployment/rollouts-demo-stable -n "$NAMESPACE" --timeout=60s
-kubectl rollout status deployment/rollouts-demo-canary -n "$NAMESPACE" --timeout=120s
-kubectl wait --for=condition=Available deployment/rollouts-demo-canary -n "$NAMESPACE" --timeout=60s
+kubectl rollout status deployment/rollouts-demo-diego-stable -n "$NAMESPACE" --timeout=120s
+kubectl wait --for=condition=Available deployment/rollouts-demo-diego-stable -n "$NAMESPACE" --timeout=60s
+kubectl rollout status deployment/rollouts-demo-diego-canary -n "$NAMESPACE" --timeout=120s
+kubectl wait --for=condition=Available deployment/rollouts-demo-diego-canary -n "$NAMESPACE" --timeout=60s
 
-check_service rollouts-demo-stable 18080
-check_service rollouts-demo-canary 18081
+check_service rollouts-demo-diego-stable 18080
+check_service rollouts-demo-diego-canary 18081
 
-kubectl get traefikservice rollouts-demo-split -n "$NAMESPACE"
-kubectl get ingressroute rollouts-demo -n "$NAMESPACE"
+kubectl get traefikservice rollouts-demo-diego-split -n "$NAMESPACE"
+kubectl get ingressroute rollouts-demo-diego -n "$NAMESPACE"
 
 echo "Internal service and Traefik routing resources passed validation."
