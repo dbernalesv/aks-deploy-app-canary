@@ -1,17 +1,17 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: canary-demo
+  name: canary-demo-diego
   labels:
-    app.kubernetes.io/part-of: rollouts-demo-canary-lab
+    app.kubernetes.io/part-of: rollouts-demo-diego-canary-lab
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: rollouts-demo-stable
-  namespace: canary-demo
+  name: rollouts-demo-diego-stable
+  namespace: canary-demo-diego
   labels:
-    app: rollouts-demo
+    app: rollouts-demo-diego
     track: stable
 spec:
   replicas: 1
@@ -23,18 +23,18 @@ spec:
       maxUnavailable: 0
   selector:
     matchLabels:
-      app: rollouts-demo
+      app: rollouts-demo-diego
       track: stable
   template:
     metadata:
       labels:
-        app: rollouts-demo
+        app: rollouts-demo-diego
         track: stable
     spec:
       terminationGracePeriodSeconds: 10
       containers:
-        - name: rollouts-demo
-          image: argoproj/rollouts-demo:blue
+        - name: rollouts-demo-diego
+          image: argoproj/rollouts-demo-diego:blue
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -63,12 +63,12 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: rollouts-demo-stable
-  namespace: canary-demo
+  name: rollouts-demo-diego-stable
+  namespace: canary-demo-diego
 spec:
   type: ClusterIP
   selector:
-    app: rollouts-demo
+    app: rollouts-demo-diego
     track: stable
   ports:
     - name: http
@@ -78,10 +78,10 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: rollouts-demo-canary
-  namespace: canary-demo
+  name: rollouts-demo-diego-canary
+  namespace: canary-demo-diego
   labels:
-    app: rollouts-demo
+    app: rollouts-demo-diego
     track: canary
 spec:
   replicas: 0
@@ -93,18 +93,18 @@ spec:
       maxUnavailable: 0
   selector:
     matchLabels:
-      app: rollouts-demo
+      app: rollouts-demo-diego
       track: canary
   template:
     metadata:
       labels:
-        app: rollouts-demo
+        app: rollouts-demo-diego
         track: canary
     spec:
       terminationGracePeriodSeconds: 10
       containers:
-        - name: rollouts-demo
-          image: argoproj/rollouts-demo:yellow
+        - name: rollouts-demo-diego
+          image: argoproj/rollouts-demo-diego:yellow
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -133,12 +133,12 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: rollouts-demo-canary
-  namespace: canary-demo
+  name: rollouts-demo-diego-canary
+  namespace: canary-demo-diego
 spec:
   type: ClusterIP
   selector:
-    app: rollouts-demo
+    app: rollouts-demo-diego
     track: canary
   ports:
     - name: http
@@ -148,16 +148,16 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: TraefikService
 metadata:
-  name: rollouts-demo-split
-  namespace: canary-demo
+  name: rollouts-demo-diego-split
+  namespace: canary-demo-diego
 spec:
   weighted:
     services:
-      - name: rollouts-demo-stable
+      - name: rollouts-demo-diego-stable
         kind: Service
         port: 80
         weight: 100
-      - name: rollouts-demo-canary
+      - name: rollouts-demo-diego-canary
         kind: Service
         port: 80
         weight: 0
@@ -165,8 +165,8 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: rollouts-demo
-  namespace: canary-demo
+  name: rollouts-demo-diego
+  namespace: canary-demo-diego
 spec:
   entryPoints:
     - web
@@ -174,5 +174,5 @@ spec:
     - match: PathPrefix(`/`)
       kind: Rule
       services:
-        - name: rollouts-demo-split
+        - name: rollouts-demo-diego-split
           kind: TraefikService
