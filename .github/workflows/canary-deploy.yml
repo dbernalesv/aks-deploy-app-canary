@@ -12,7 +12,7 @@ on:
       canary_image:
         description: "Imagen para la siguiente versión (ignorada en la primera instalación)"
         required: true
-        default: "argoproj/rollouts-demo-diego:yellow"
+        default: "argoproj/rollouts-demo:yellow"
         type: string
 
 permissions:
