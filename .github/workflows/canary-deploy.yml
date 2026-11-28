@@ -12,7 +12,7 @@ on:
       canary_image:
         description: "Imagen para la siguiente versión (ignorada en la primera instalación)"
         required: true
-        default: "argoproj/rollouts-demo:yellow"
+        default: "argoproj/rollouts-demo-diego:yellow"
         type: string
 
 permissions:
@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NAMESPACE: canary-demo
+  NAMESPACE: canary-demo-diego
   TRAEFIK_NAMESPACE: traefik
 
 jobs:
@@ -64,7 +64,7 @@ jobs:
       - name: Detect first installation
         id: detect
         run: |
-          if kubectl get deployment rollouts-demo-stable -n "$NAMESPACE" >/dev/null 2>&1; then
+          if kubectl get deployment rollouts-demo-diego-stable -n "$NAMESPACE" >/dev/null 2>&1; then
             echo "initial_install=false" >> "$GITHUB_OUTPUT"
             echo "Existing app found: next version will receive 5%."
           else
@@ -76,9 +76,9 @@ jobs:
         if: ${{ steps.detect.outputs.initial_install == 'true' }}
         run: |
           kubectl apply -f k8s/app.yml
-          kubectl rollout status deployment/rollouts-demo-stable -n "$NAMESPACE" --timeout=180s
-          kubectl wait --for=condition=Available deployment/rollouts-demo-stable -n "$NAMESPACE" --timeout=60s
-          kubectl get traefikservice rollouts-demo-split -n "$NAMESPACE"
+          kubectl rollout status deployment/rollouts-demo-diego-stable -n "$NAMESPACE" --timeout=180s
+          kubectl wait --for=condition=Available deployment/rollouts-demo-diego-stable -n "$NAMESPACE" --timeout=60s
+          kubectl get traefikservice rollouts-demo-diego-split -n "$NAMESPACE"
           echo "Initial installation complete: stable=100%, canary=0%."
 
       - name: Subsequent deployment — canary 5%
@@ -86,17 +86,17 @@ jobs:
         env:
           CANARY_IMAGE: ${{ inputs.canary_image }}
         run: |
-          if [[ "$CANARY_IMAGE" != argoproj/rollouts-demo:* ]]; then
-            echo "For this demo, use an image from argoproj/rollouts-demo, e.g. argoproj/rollouts-demo:yellow." >&2
+          if [[ "$CANARY_IMAGE" != argoproj/rollouts-demo-diego:* ]]; then
+            echo "For this demo, use an image from argoproj/rollouts-demo-diego, e.g. argoproj/rollouts-demo-diego:yellow." >&2
             exit 1
           fi
-          kubectl set image deployment/rollouts-demo-canary rollouts-demo="$CANARY_IMAGE" -n "$NAMESPACE"
-          kubectl scale deployment/rollouts-demo-canary --replicas=1 -n "$NAMESPACE"
-          kubectl rollout status deployment/rollouts-demo-canary -n "$NAMESPACE" --timeout=180s
-          kubectl wait --for=condition=Available deployment/rollouts-demo-canary -n "$NAMESPACE" --timeout=60s
-          kubectl patch traefikservice rollouts-demo-split -n "$NAMESPACE" --type=merge \
-            -p '{"spec":{"weighted":{"services":[{"name":"rollouts-demo-stable","kind":"Service","port":80,"weight":95},{"name":"rollouts-demo-canary","kind":"Service","port":80,"weight":5}]}}}'
-          kubectl get traefikservice rollouts-demo-split -n "$NAMESPACE"
+          kubectl set image deployment/rollouts-demo-diego-canary rollouts-demo-diego="$CANARY_IMAGE" -n "$NAMESPACE"
+          kubectl scale deployment/rollouts-demo-diego-canary --replicas=1 -n "$NAMESPACE"
+          kubectl rollout status deployment/rollouts-demo-diego-canary -n "$NAMESPACE" --timeout=180s
+          kubectl wait --for=condition=Available deployment/rollouts-demo-diego-canary -n "$NAMESPACE" --timeout=60s
+          kubectl patch traefikservice rollouts-demo-diego-split -n "$NAMESPACE" --type=merge \
+            -p '{"spec":{"weighted":{"services":[{"name":"rollouts-demo-diego-stable","kind":"Service","port":80,"weight":95},{"name":"rollouts-demo-diego-canary","kind":"Service","port":80,"weight":5}]}}}'
+          kubectl get traefikservice rollouts-demo-diego-split -n "$NAMESPACE"
           echo "Canary deployed: stable=95%, canary=5%. Next job waits for approval before validation."
 
   validate:
@@ -167,13 +167,13 @@ jobs:
           admin: "true"
       - name: Promote validated image to stable
         run: |
-          kubectl set image deployment/rollouts-demo-stable rollouts-demo="$CANARY_IMAGE" -n "$NAMESPACE"
-          kubectl rollout status deployment/rollouts-demo-stable -n "$NAMESPACE" --timeout=180s
-          kubectl wait --for=condition=Available deployment/rollouts-demo-stable -n "$NAMESPACE" --timeout=60s
-          kubectl patch traefikservice rollouts-demo-split -n "$NAMESPACE" --type=merge \
-            -p '{"spec":{"weighted":{"services":[{"name":"rollouts-demo-stable","kind":"Service","port":80,"weight":100},{"name":"rollouts-demo-canary","kind":"Service","port":80,"weight":0}]}}}'
-          kubectl scale deployment/rollouts-demo-canary --replicas=0 -n "$NAMESPACE"
-          kubectl get traefikservice rollouts-demo-split -n "$NAMESPACE"
+          kubectl set image deployment/rollouts-demo-diego-stable rollouts-demo-diego="$CANARY_IMAGE" -n "$NAMESPACE"
+          kubectl rollout status deployment/rollouts-demo-diego-stable -n "$NAMESPACE" --timeout=180s
+          kubectl wait --for=condition=Available deployment/rollouts-demo-diego-stable -n "$NAMESPACE" --timeout=60s
+          kubectl patch traefikservice rollouts-demo-diego-split -n "$NAMESPACE" --type=merge \
+            -p '{"spec":{"weighted":{"services":[{"name":"rollouts-demo-diego-stable","kind":"Service","port":80,"weight":100},{"name":"rollouts-demo-diego-canary","kind":"Service","port":80,"weight":0}]}}}'
+          kubectl scale deployment/rollouts-demo-diego-canary --replicas=0 -n "$NAMESPACE"
+          kubectl get traefikservice rollouts-demo-diego-split -n "$NAMESPACE"
           echo "Promoted $CANARY_IMAGE to stable; stable now receives 100%."
 
   rollback:
