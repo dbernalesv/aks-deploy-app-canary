@@ -34,7 +34,7 @@ spec:
       terminationGracePeriodSeconds: 10
       containers:
         - name: rollouts-demo-diego
-          image: argoproj/rollouts-demo-diego:blue
+          image: argoproj/rollouts-demo:blue
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -104,7 +104,7 @@ spec:
       terminationGracePeriodSeconds: 10
       containers:
         - name: rollouts-demo-diego
-          image: argoproj/rollouts-demo-diego:yellow
+          image: argoproj/rollouts-demo:yellow
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
