@@ -86,8 +86,8 @@ jobs:
         env:
           CANARY_IMAGE: ${{ inputs.canary_image }}
         run: |
-          if [[ "$CANARY_IMAGE" != argoproj/rollouts-demo-diego:* ]]; then
-            echo "For this demo, use an image from argoproj/rollouts-demo-diego, e.g. argoproj/rollouts-demo-diego:yellow." >&2
+          if [[ "$CANARY_IMAGE" != argoproj/rollouts-demo:* ]]; then
+            echo "For this demo, use an image from argoproj/rollouts-demo, e.g. argoproj/rollouts-demo:yellow." >&2
             exit 1
           fi
           kubectl set image deployment/rollouts-demo-diego-canary rollouts-demo-diego="$CANARY_IMAGE" -n "$NAMESPACE"
